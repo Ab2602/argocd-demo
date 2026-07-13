@@ -1,0 +1,24 @@
+# kind cluster config that makes an ingress controller reachable from your Mac.
+# Create the cluster with:   kind create cluster --name argocd-demo --config kind-config.yaml
+#
+# Why this is needed: kind runs the whole cluster inside a Docker container, so
+# by default nothing inside is reachable on your host's localhost. extraPortMappings
+# forwards host ports 80/443 into the cluster, and the ingress-ready label tells the
+# ingress-nginx "kind" manifest which node to run the controller on.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP

@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd            # Application objects live in ArgoCD's namespace, NOT in demo-app
+spec:
+  project: default
+  source:
+    # >>> EDIT THIS to your own repo after you push <<<
+    repoURL: https://github.com/YOUR_USERNAME/YOUR_REPO.git
+    targetRevision: main       # change to "master" if that's your default branch
+    path: app                  # the folder ArgoCD renders (contains kustomization.yaml)
+  destination:
+    server: https://kubernetes.default.svc   # "the same cluster ArgoCD runs in"
+    namespace: demo-app
+  syncPolicy:
+    automated:
+      prune: true              # delete live objects you remove from Git
+      selfHeal: true           # revert manual kubectl changes back to Git (the demo!)
+    syncOptions:
+      - CreateNamespace=true    # belt-and-suspenders; the namespace.yaml also creates it

@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-app
+  namespace: demo-app
+  labels:
+    app: demo-app
+    part-of: demo-app
+    owner: abhops
+spec:
+  # IMPORTANT: this must match the ingress controller installed in YOUR cluster.
+  #   - ingress-nginx (minikube `minikube addons enable ingress`, or you installed it): "nginx"
+  #   - default k3d / k3s (ships Traefik):                                              "traefik"
+  # If you have no ingress controller, skip the Ingress and use `kubectl port-forward` (see README).
+  ingressClassName: nginx
+  rules:
+    # sslip.io is wildcard DNS: demo.127.0.0.1.sslip.io always resolves to 127.0.0.1.
+    - host: demo.127.0.0.1.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend      # everything goes to the frontend; it proxies /api/ to the backend itself
+                port:
+                  number: 80
